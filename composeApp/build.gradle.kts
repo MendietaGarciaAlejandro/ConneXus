@@ -4,6 +4,7 @@ import org.jetbrains.compose.web.tasks.UnpackSkikoWasmRuntimeTask
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpackConfig
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -16,6 +17,56 @@ plugins {
 }
 tasks.withType<UnpackSkikoWasmRuntimeTask> {
     enabled = true
+}
+
+// ---------------------------------------------------------------------
+// Configuración de Supabase
+//
+// Se lee de local.properties (que no se sube a git) o de variables de
+// entorno, y se genera el objeto SupabaseConfig para el código común.
+// Ver local.properties.example.
+// ---------------------------------------------------------------------
+val propiedadesLocales = Properties().apply {
+    val archivo = rootProject.file("local.properties")
+    if (archivo.exists()) archivo.inputStream().use { load(it) }
+}
+
+fun configuracion(clave: String, variableEntorno: String): String =
+    propiedadesLocales.getProperty(clave)?.trim()?.takeIf { it.isNotEmpty() }
+        ?: System.getenv(variableEntorno)?.trim()
+        ?: ""
+
+val generarSupabaseConfig by tasks.registering {
+    val url = configuracion("supabase.url", "SUPABASE_URL")
+    val clave = configuracion("supabase.publishableKey", "SUPABASE_PUBLISHABLE_KEY")
+    val salida = layout.buildDirectory.dir("generated/supabaseConfig/kotlin")
+
+    inputs.property("url", url)
+    inputs.property("clave", clave)
+    outputs.dir(salida)
+
+    doLast {
+        require(url.startsWith("https://") && clave.isNotEmpty()) {
+            "Falta la configuración de Supabase. Copia local.properties.example a " +
+                "local.properties y rellena supabase.url y supabase.publishableKey."
+        }
+        require(!clave.startsWith("sb_secret_") && !clave.startsWith("eyJ")) {
+            "supabase.publishableKey debe ser la clave sb_publishable_..., nunca una clave secreta."
+        }
+        val archivo = salida.get().file("org/connexuss/project/config/SupabaseConfig.kt").asFile
+        archivo.parentFile.mkdirs()
+        archivo.writeText(
+            """
+            |// Archivo generado por la tarea generarSupabaseConfig. No editar.
+            |package org.connexuss.project.config
+            |
+            |object SupabaseConfig {
+            |    const val URL = "$url"
+            |    const val PUBLISHABLE_KEY = "$clave"
+            |}
+            |""".trimMargin()
+        )
+    }
 }
 android {
     namespace = "org.connexuss.project"
@@ -106,6 +157,10 @@ kotlin {
 
     sourceSets {
         val desktopMain by getting
+
+        commonMain {
+            kotlin.srcDir(generarSupabaseConfig)
+        }
 
         commonMain.dependencies {
             // Compose dependencies

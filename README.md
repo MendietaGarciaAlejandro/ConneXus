@@ -76,32 +76,26 @@ Esta doble vertiente cubre tanto la necesidad de privacidad absoluta como la de 
 
 ## 🛠️ Instalación
 
+Requisitos: **JDK 21** (en `JAVA_HOME`) y, para Android, el Android SDK.
+
 1. Clona el repositorio:
-   \`\`\`bash
-   git clone https://github.com/MendietaGarciaAlejandro/ConneXus_serverless.git
-   cd ConneXus_serverless
-   \`\`\`
-2. Configura variables de entorno en \`.env\`:
-   \`\`\`bash
-   cp env.example .env
-   # Edita SUPABASE_URL y SUPABASE_KEY
-   \`\`\`
-3. Compila el proyecto multiplataforma:
-   \`\`\`bash
-   ./gradlew assemble
-   \`\`\`
+   ```bash
+   git clone https://github.com/MendietaGarciaAlejandro/ConneXus.git
+   cd ConneXus
+   ```
+2. Configura Supabase: copia `local.properties.example` como `local.properties` y rellena `supabase.url` y `supabase.publishableKey` (Supabase → Connect). Ese archivo no se sube a git.
+   También se pueden usar las variables de entorno `SUPABASE_URL` y `SUPABASE_PUBLISHABLE_KEY`.
+3. El backend (esquema, Edge Functions, latido y copias de seguridad) está en [`supabase/`](supabase/README.md) y [`ops/`](ops/README.md).
 
 ---
 
 ## ▶️ Uso
 
-1. Levanta tu instancia de Supabase (local o remoto).  
-2. Ejecuta la app:
-   - **Escritorio**: \`./gradlew runDesktop\`  
-   - **Android**: \`./gradlew runAndroid\`  
-   - **iOS**: \`./gradlew runIos\`  
+- **Escritorio:** `./gradlew :composeApp:run`
+- **Android:** `./gradlew :composeApp:installDebug` (con un emulador o un móvil conectado)
+- **Web (Wasm):** `./gradlew :composeApp:wasmJsBrowserDevelopmentRun`
 
-3. Regístrate o inicia sesión, únete a un chat privado o al foro anónimo, ¡y empieza a conversar!
+Regístrate o inicia sesión, únete a un chat privado o al foro anónimo, ¡y empieza a conversar!
 
 ---
 

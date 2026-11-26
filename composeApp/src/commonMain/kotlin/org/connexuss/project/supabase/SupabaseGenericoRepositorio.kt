@@ -12,15 +12,11 @@ import io.github.jan.supabase.realtime.Realtime
 import io.github.jan.supabase.storage.Storage
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import org.connexuss.project.config.SupabaseConfig
 import org.connexuss.project.misc.Supabase
 
-// Credenciales de Supabase Connexus
-const val SUPABASE_URL = "https://yrpvwyewzsvxqwkacbao.supabase.co"
-const val SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlycHZ3eWV3enN2eHF3a2FjYmFvIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc0NDM5MjEwMSwiZXhwIjoyMDU5OTY4MTAxfQ.stQz04hp-QfQ97Xo8gUoqebGKc9Jnsh4adOkiZ-YvIc"
-
-// Credenciales de Base de datos Supabase de prueba
-//const val SUPABASE_URL = "https://aitsngvbqluaisjzunwv.supabase.co"
-//const val SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFpdHNuZ3ZicWx1YWlzanp1bnd2Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc0NjQ2NDk4OCwiZXhwIjoyMDYyMDQwOTg4fQ.qFetqDUMBYS1_3YAKHGWGsm9ziSL-7VqkKdN0gC5W00"
+// La URL y la clave publishable salen de local.properties (ver
+// local.properties.example); la tarea Gradle generarSupabaseConfig genera SupabaseConfig.
 
 // Interfaz sin el modificador inline en deleteItemGeneric:
 //interface ISupabaseRepository<T : Any> {
@@ -39,8 +35,8 @@ const val SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhY
     tienePostgrest: Boolean = true
 ): SupabaseClient {
     return createSupabaseClient(
-        supabaseUrl = SUPABASE_URL,
-        supabaseKey = SUPABASE_KEY
+        supabaseUrl = SupabaseConfig.URL,
+        supabaseKey = SupabaseConfig.PUBLISHABLE_KEY
     ) {
         if (tieneStorage) install(Storage)
         if (tieneAuth) install(Auth)
@@ -56,27 +52,8 @@ fun instanciaSupabaseClient(
     tieneFunciones: Boolean = true
 ): SupabaseClient {
     return createSupabaseClient(
-        supabaseUrl = SUPABASE_URL,
-        supabaseKey = SUPABASE_KEY
-    ) {
-        if (tieneStorage) install(Storage)
-        if (tieneAuth) install(Auth)
-        if (tieneRealtime) install(Realtime)
-        if (tienePostgrest) install(Postgrest)
-        if (tieneFunciones) install(Functions)
-    }
-}
-
-fun instanciaSupabaseAdmin(
-    tieneStorage: Boolean = true,
-    tieneAuth: Boolean = true,
-    tieneRealtime: Boolean = true,
-    tienePostgrest: Boolean = true,
-    tieneFunciones: Boolean = true
-): SupabaseClient {
-    return createSupabaseClient(
-        supabaseUrl = SUPABASE_URL,
-        supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlycHZ3eWV3enN2eHF3a2FjYmFvIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc0NDM5MjEwMSwiZXhwIjoyMDU5OTY4MTAxfQ.stQz04hp-QfQ97Xo8gUoqebGKc9Jnsh4adOkiZ-YvIc"
+        supabaseUrl = SupabaseConfig.URL,
+        supabaseKey = SupabaseConfig.PUBLISHABLE_KEY
     ) {
         if (tieneStorage) install(Storage)
         if (tieneAuth) install(Auth)
@@ -97,10 +74,6 @@ class SupabaseRepositorioGenerico {
 
     // Obtener todos los registros de una tabla
     inline fun <reified T : Any> getAll(tableName: String): Flow<List<T>> = flow {
-//        supabaseClient.auth.signInWith(Email) {
-//            email = "connexusdam@gmail.com"
-//            password = "uie027twBhutl7RI"
-//        }
 //        val session = supabaseClient.auth.currentSessionOrNull()
 //        if (session != null) {
 //            println("Sesión activa (via getSession): ${session.accessToken}")
@@ -120,19 +93,6 @@ class SupabaseRepositorioGenerico {
         tableName: String,
         crossinline queryBlock: PostgrestQueryBuilder.() -> Unit
     ): Flow<T?> = flow {
-//        supabaseClient.auth.signInWith(
-//            provider = Email
-//        ) {
-//            email = "connexusdam@gmail.com"
-//            password = "uie027twBhutl7RI"
-//        }
-//        val session = supabaseClient.auth.currentSessionOrNull()
-//        if (session != null) {
-//            println("Sesión activa (via getSession): ${session.accessToken}")
-//        } else {
-//            println("No se pudo recuperar la sesión después del login")
-//            return@flow
-//        }
         val result = Supabase.client
             .from(tableName)
             .apply(queryBlock)
@@ -143,19 +103,6 @@ class SupabaseRepositorioGenerico {
 
     // Agregar un nuevo registro a la tabla
     suspend inline fun <reified T : Any> addItem(tableName: String, item: T) {
-//        supabaseClient.auth.signInWith(
-//            provider = Email
-//        ) {
-//            email = "connexusdam@gmail.com"
-//            password = "uie027twBhutl7RI"
-//        }
-//        val session = supabaseClient.auth.currentSessionOrNull()
-//        if (session != null) {
-//            println("Sesión activa (via getSession): ${session.accessToken}")
-//        } else {
-//            println("No se pudo recuperar la sesión después del login")
-//            return
-//        }
         // 1) Insertamos y pedimos que nos devuelvan el array de filas
         val response: List<T> = Supabase.client
             .from(tableName)
@@ -178,19 +125,6 @@ class SupabaseRepositorioGenerico {
         idField: String,
         idValue: Any
     ) {
-//        supabaseClient.auth.signInWith(
-//            provider = Email
-//        ) {
-//            email = "connexusdam@gmail.com"
-//            password = "uie027twBhutl7RI"
-//        }
-//        val session = supabaseClient.auth.currentSessionOrNull()
-//        if (session != null) {
-//            println("Sesión activa (via getSession): ${session.accessToken}")
-//        } else {
-//            println("No se pudo recuperar la sesión después del login")
-//            return
-//        }
         try {
             val response = Supabase.client
                 .from(tableName)
@@ -213,19 +147,6 @@ class SupabaseRepositorioGenerico {
         idField: String,
         idValue: Any
     ) {
-//        supabaseClient.auth.signInWith(
-//            provider = Email
-//        ) {
-//            email = "connexusdam@gmail.com"
-//            password = "uie027twBhutl7RI"
-//        }
-//        val session = supabaseClient.auth.currentSessionOrNull()
-//        if (session != null) {
-//            println("Sesión activa (via getSession): ${session.accessToken}")
-//        } else {
-//            println("No se pudo recuperar la sesión después del login")
-//            return
-//        }
         try {
             val response = Supabase.client
                 .from(tableName)
@@ -246,10 +167,6 @@ class SupabaseRepositorioGenerico {
         tableName: String,
         crossinline queryBlock: PostgrestQueryBuilder.() -> Unit
     ): Flow<List<T>> = flow {
-//        supabaseClient.auth.signInWith(Email) {
-//            email = "connexusdam@gmail.com"
-//            password = "uie027twBhutl7RI"
-//        }
 //        val session = supabaseClient.auth.currentSessionOrNull()
 //        if (session != null) {
 //            println("Sesión activa (via getItems): ${session.accessToken}")

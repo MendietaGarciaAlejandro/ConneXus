@@ -1,0 +1,14 @@
+# Copia este archivo como local.properties (no se sube a git) y rellénalo.
+# Los valores están en Supabase → Connect → Framework.
+#
+# También se pueden pasar como variables de entorno:
+#   SUPABASE_URL y SUPABASE_PUBLISHABLE_KEY
+
+supabase.url=https://<ref-del-proyecto>.supabase.co
+
+# Clave PUBLISHABLE (sb_publishable_...). Va dentro de la app, así que es pública por diseño.
+# NUNCA pongas aquí una clave secreta (sb_secret_...) ni la service_role antigua.
+supabase.publishableKey=sb_publishable_...
+
+# Android Studio añade aquí la ruta del SDK automáticamente:
+# sdk.dir=C\:\\Users\\<usuario>\\AppData\\Local\\Android\\Sdk
