@@ -1,6 +1,9 @@
 name = "connexus-keepalive"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
+# Sin URL pública: el Worker solo se ejecuta con el cron
+workers_dev = false
+preview_urls = false
 
 [triggers]
 # A las 06:00 UTC cada 2 días. Supabase pausa a los 7 días sin actividad,
