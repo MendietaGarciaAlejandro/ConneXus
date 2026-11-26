@@ -5,16 +5,17 @@
 // base de datos y evita que Supabase pause el proyecto Free.
 
 interface Env {
-  SUPABASE_URL: string;      // https://<ref>.supabase.co  (variable en wrangler.toml)
-  SUPABASE_ANON_KEY: string; // secreto: npx wrangler secret put SUPABASE_ANON_KEY
+  SUPABASE_URL: string;             // https://<ref>.supabase.co  (variable en wrangler.toml)
+  SUPABASE_PUBLISHABLE_KEY: string; // secreto: npx wrangler secret put SUPABASE_PUBLISHABLE_KEY
 }
 
 async function ping(env: Env): Promise<string> {
   const res = await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/ping_keepalive`, {
     method: "POST",
     headers: {
-      apikey: env.SUPABASE_ANON_KEY,
-      Authorization: `Bearer ${env.SUPABASE_ANON_KEY}`,
+      // Las claves sb_publishable_... no son JWT: van solo en "apikey",
+      // nunca en "Authorization: Bearer".
+      apikey: env.SUPABASE_PUBLISHABLE_KEY,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({ p_origen: "cloudflare-worker" }),

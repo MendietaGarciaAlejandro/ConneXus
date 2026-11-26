@@ -23,6 +23,20 @@ const json = (body: unknown, status = 200) =>
     headers: { ...cors, "Content-Type": "application/json" },
   });
 
+// Clave secreta nueva (sb_secret_..., en el JSON SUPABASE_SECRET_KEYS) y, si no
+// existe, la service_role antigua, que Supabase retira a finales de 2026.
+function claveSecreta(): string {
+  const nuevas = Deno.env.get("SUPABASE_SECRET_KEYS");
+  if (nuevas) {
+    const claves = JSON.parse(nuevas) as Record<string, string>;
+    const clave = claves["default"] ?? Object.values(claves)[0];
+    if (clave) return clave;
+  }
+  const antigua = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (antigua) return antigua;
+  throw new Error("No hay clave secreta en el entorno de la función");
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "Método no permitido" }, 405);
@@ -37,12 +51,9 @@ Deno.serve(async (req) => {
     return json({ error: "Falta 'name'" }, 400);
   }
 
-  // SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY los inyecta Supabase en el entorno
-  // de la función; la clave service_role nunca sale del servidor.
-  const admin = createClient(
-    Deno.env.get("SUPABASE_URL")!,
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-  );
+  // Supabase inyecta estas variables en el entorno de la función; la clave
+  // secreta nunca sale del servidor.
+  const admin = createClient(Deno.env.get("SUPABASE_URL")!, claveSecreta());
 
   const { data, error } = await admin.rpc("get_decrypted_secret_simple", { p_name: name });
   if (error) return json({ error: error.message }, 500);

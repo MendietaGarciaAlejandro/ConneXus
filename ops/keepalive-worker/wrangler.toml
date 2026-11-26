@@ -8,8 +8,8 @@ compatibility_date = "2026-11-01"
 crons = ["0 6 */2 * *"]
 
 [vars]
-# Rellenar con la URL del proyecto nuevo (no es un secreto)
-SUPABASE_URL = "https://<ref-del-proyecto>.supabase.co"
+# URL del proyecto (no es un secreto)
+SUPABASE_URL = "https://tolfcaxitmostyfhxvkf.supabase.co"
 
 [observability]
 enabled = true

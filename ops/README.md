@@ -19,9 +19,8 @@ Los Cron Triggers de Workers son gratis y, a diferencia de GitHub Actions en rep
 ```bash
 cd ops/keepalive-worker
 npm install
-# En wrangler.toml, pon la URL del proyecto en SUPABASE_URL
 npx wrangler login
-npx wrangler secret put SUPABASE_ANON_KEY   # la anon key (pública), NUNCA la service_role
+npx wrangler secret put SUPABASE_PUBLISHABLE_KEY   # la clave sb_publishable_..., NUNCA una sb_secret_...
 npm run deploy
 ```
 
@@ -53,4 +52,4 @@ Si una ejecución falla, GitHub te avisa por correo, y eso sirve de alarma.
    ```
    Si no hay copia, `supabase db push` crea al menos el esquema vacío a partir de las migraciones.
 3. `supabase functions deploy getSimpleSecret`
-4. Actualiza la URL y la anon key en la app, en el Worker (`SUPABASE_URL`, `SUPABASE_ANON_KEY`) y la cadena de conexión en `connexus-backups`.
+4. Actualiza la URL y la clave publishable en la app, en el Worker (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`) y la cadena de conexión en `connexus-backups`.
