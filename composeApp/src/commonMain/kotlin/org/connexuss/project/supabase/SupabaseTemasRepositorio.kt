@@ -57,7 +57,7 @@ class SupabaseTemasRepositorio : ISupabaseTemasRepositorio {
     override suspend fun addTema(tema: Tema) {
         val response = Supabase.client
             .from(nombreTabla)
-            .insert(tema)
+            .insert(tema) { select() }
             .decodeSingleOrNull<Tema>()
         if (response == null) {
             throw Exception("Error al agregar el tema")

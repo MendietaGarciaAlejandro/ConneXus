@@ -54,7 +54,7 @@ class SupabasePostsRepositorio : ISupabasePostsRepositorio {
     override suspend fun addPost(post: Post) {
         val response = supabaseClient
             .from(nombreTabla)
-            .insert(post)
+            .insert(post) { select() }
             .decodeSingleOrNull<Post>()
         if (response == null) {
             throw Exception("Error al agregar el post")

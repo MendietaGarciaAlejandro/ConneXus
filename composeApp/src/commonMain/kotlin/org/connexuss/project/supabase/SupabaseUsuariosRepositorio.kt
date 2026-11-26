@@ -81,7 +81,7 @@ class SupabaseUsuariosRepositorio : ISupabaseUsuariosRepositorio {
         try {
             val response = Supabase.client
                 .from(nombreTabla)
-                .insert(listOf(usuario))
+                .insert(listOf(usuario)) { select() }
                 .decodeSingleOrNull<Usuario>()
 
             println("Usuario insertado: $response")

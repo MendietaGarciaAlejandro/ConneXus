@@ -56,7 +56,7 @@ class SupabaseConversacionesRepositorio : IConversacionesRepositorio {
         // Implementación para agregar un usuario a Supabase
         val response = Supabase.client
             .from(nombreTabla)
-            .insert(conversacion)
+            .insert(conversacion) { select() }
             .decodeSingleOrNull<Conversacion>()
         if (response == null) {
             throw Exception("Error al agregar la conversación")

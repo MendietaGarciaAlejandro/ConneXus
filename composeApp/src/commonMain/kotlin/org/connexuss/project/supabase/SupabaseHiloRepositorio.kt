@@ -53,7 +53,7 @@ class SupabaseHiloRepositorio : ISupabaseHiloRepositorio {
     override suspend fun addHilo(hilo: Hilo) {
         val response = supabaseClient
             .from(nombreTabla)
-            .insert(hilo)
+            .insert(hilo) { select() }
             .decodeSingleOrNull<Hilo>()
         if (response == null) {
             throw Exception("Error al agregar el hilo")

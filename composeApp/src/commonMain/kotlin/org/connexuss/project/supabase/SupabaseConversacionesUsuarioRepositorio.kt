@@ -59,7 +59,7 @@ class SupabaseConversacionesUsuarioRepositorio : ISupabaseConversacionesUsuarioR
     override suspend fun addConversacion(conversacionUsuario: ConversacionesUsuario) {
         val response = supabaseClient
             .from(nombreTabla)
-            .insert(conversacionUsuario)
+            .insert(conversacionUsuario) { select() }
             .decodeSingleOrNull<ConversacionesUsuario>()
         if (response == null) {
             throw Exception("Error al agregar la conversación")

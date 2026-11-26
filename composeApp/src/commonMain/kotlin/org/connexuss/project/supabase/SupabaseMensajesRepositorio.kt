@@ -54,7 +54,7 @@ class SupabaseMensajesRepositorio : ISupabaseMensajesRepositorio {
     override suspend fun addMensaje(mensaje: Mensaje) {
         val response = supabaseClient
             .from(nombreTabla)
-            .insert(mensaje)
+            .insert(mensaje) { select() }
             .decodeSingleOrNull<Mensaje>()
         if (response == null) {
             throw Exception("Error al agregar el mensaje")
