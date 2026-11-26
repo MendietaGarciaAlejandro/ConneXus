@@ -38,18 +38,28 @@ jobs:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
     steps:
-      - uses: actions/checkout@v4
+      # Mientras no estén los dos secretos, la ejecución termina en verde con un
+      # aviso en lugar de fallar (y mandar un correo) cada 3 días.
+      - name: Comprobar secretos
+        id: secretos
+        run: |
+          if [ -n "$SUPABASE_DB_URL" ] && [ -n "$BACKUP_PASSPHRASE" ]; then
+            echo "listos=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Faltan SUPABASE_DB_URL y/o BACKUP_PASSPHRASE: no se hace copia."
+            echo "listos=false" >> "$GITHUB_OUTPUT"
+          fi
 
-      - uses: supabase/setup-cli@v1
+      - if: steps.secretos.outputs.listos == 'true'
+        uses: actions/checkout@v4
+
+      - if: steps.secretos.outputs.listos == 'true'
+        uses: supabase/setup-cli@v1
         with:
           version: latest
 
-      - name: Comprobar secretos
-        run: |
-          test -n "$SUPABASE_DB_URL"   || { echo "::error::Falta el secreto SUPABASE_DB_URL"; exit 1; }
-          test -n "$BACKUP_PASSPHRASE" || { echo "::error::Falta el secreto BACKUP_PASSPHRASE"; exit 1; }
-
       - name: Volcar base de datos
+        if: steps.secretos.outputs.listos == 'true'
         run: |
           mkdir -p "$RUNNER_TEMP/volcado"
           cd "$RUNNER_TEMP/volcado"
@@ -61,6 +71,7 @@ jobs:
           ls -la
 
       - name: Cifrar
+        if: steps.secretos.outputs.listos == 'true'
         run: |
           mkdir -p copia
           tar -czf - -C "$RUNNER_TEMP/volcado" . \
@@ -70,6 +81,7 @@ jobs:
           date -u +%Y-%m-%dT%H:%M:%SZ > copia/ULTIMA_COPIA.txt
 
       - name: Guardar en el repo
+        if: steps.secretos.outputs.listos == 'true'
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
