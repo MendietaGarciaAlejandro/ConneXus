@@ -6,7 +6,8 @@ Esquema de base de datos y Edge Functions de ConneXus, versionados como código.
 supabase/
 ├── migrations/
 │   ├── 20250615000000_esquema_tfg.sql      # Esquema tal como estaba al entregar el TFG
-│   └── 20261126000000_proteger_vault.sql   # Revival: cierra el acceso público a las claves
+│   ├── 20261126000000_proteger_vault.sql   # Revival: cierra el acceso público a las claves
+│   └── 20261126000100_keepalive.sql        # Revival: tabla heartbeat y RPC ping_keepalive
 └── functions/
     └── getSimpleSecret/index.ts            # Devuelve la clave simétrica de un tema/conversación
 ```
@@ -40,6 +41,10 @@ Para probar en local con Docker: `supabase start` y después `supabase db reset`
 | Edge Function `getSimpleSecret` | Recupera esa clave para cifrar o descifrar |
 | Realtime en `mensaje` y `post` | Notificaciones de mensajes y posts nuevos |
 | Bucket `imageneschat` | Imágenes enviadas por el chat |
+
+## Que no se pause ni se pierda
+
+El latido, las copias cifradas y la reconstrucción desde cero están en [`ops/`](../ops/README.md).
 
 ## Pendiente
 

@@ -1,0 +1,15 @@
+name = "connexus-keepalive"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[triggers]
+# A las 06:00 UTC cada 2 días. Supabase pausa a los 7 días sin actividad,
+# así que pueden fallar dos latidos seguidos sin que pase nada.
+crons = ["0 6 */2 * *"]
+
+[vars]
+# Rellenar con la URL del proyecto nuevo (no es un secreto)
+SUPABASE_URL = "https://<ref-del-proyecto>.supabase.co"
+
+[observability]
+enabled = true
