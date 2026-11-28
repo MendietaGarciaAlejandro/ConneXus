@@ -61,7 +61,10 @@ import connexus_serverless.composeapp.generated.resources.Res
 import connexus_serverless.composeapp.generated.resources.connexus
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.builtin.Email
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import org.connexuss.project.interfaces.comun.LimitaTamanioAncho
@@ -94,16 +97,30 @@ fun SplashScreen(navController: NavHostController, settingsState: SettingsState)
             .getRestoredSessionFlow()        // Flow<Pair<UserSession,Usuario>?>
             .firstOrNull()                   // primer valor emitido
 
-        if (restored != null) {
-            // 2) Si existe, desestructura
-            val (session, usuario) = restored
+        // 2) Sesión vigente: la que ya renovó Supabase o la guardada, renovándola si caducó.
+        //    Si no se puede renovar (sin red o token revocado), hay que volver a entrar.
+        val sesionVigente = restored?.let { (guardada, _) ->
+            try {
+                val auth = Supabase.client.auth
+                auth.awaitInitialization()
+                val sesion = auth.currentSessionOrNull() ?: guardada
+                if (sesion.expiresAt <= Clock.System.now() + 30.seconds) {
+                    auth.refreshSession(sesion.refreshToken).also { auth.importSession(it) }
+                } else {
+                    sesion.also { if (auth.currentSessionOrNull() == null) auth.importSession(it) }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                println("No se pudo recuperar la sesión: ${e::class.simpleName}")
+                null
+            }
+        }
 
-            // 3) Importar al cliente Supabase
-            Supabase.client.auth.importSession(session)
-
-            // 4) Reasignar globals para toda la app
-            sesionActualUsuario = session
-            UsuarioPrincipal = usuario
+        if (restored != null && sesionVigente != null) {
+            // 3) Reasignar globals para toda la app
+            sesionActualUsuario = sesionVigente
+            UsuarioPrincipal = restored.second
 
             // 5) Navegar a contactos, pop splash
             navController.navigate("contactos") {
