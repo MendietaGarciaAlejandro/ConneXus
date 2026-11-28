@@ -105,7 +105,6 @@ fun mostrarChat(navController: NavHostController, chatId: String?) {
         .subscribeTableAsFlow<Mensaje, String>(
             table = "mensaje",
             primaryKey = Mensaje::id,
-            filter = null
         )
         .collectAsState(initial = emptyList())
 

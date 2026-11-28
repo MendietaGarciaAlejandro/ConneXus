@@ -42,7 +42,6 @@ import androidx.navigation.NavHostController
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.annotations.SupabaseExperimental
 import io.github.jan.supabase.postgrest.from
-import io.github.jan.supabase.postgrest.query.filter.FilterOperation
 import io.github.jan.supabase.realtime.selectAsFlow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -70,7 +69,6 @@ data class Texto(
  *
  * @param table       Nombre de la tabla en Postgres.
  * @param primaryKey  Propiedad del DTO que actúa como clave primaria para cache.
- * @param filter      (Opcional) Filtro PostgREST inicial y en cambios.
  * @param channelName (Opcional) Nombre del canal Realtime; por defecto "schema:table:pk".
  *
  * @return Flow<List<T>>
@@ -79,13 +77,11 @@ data class Texto(
 inline fun <reified T : Any, PK : Any> SupabaseClient.subscribeTableAsFlow(
     table: String,
     primaryKey: KProperty1<T, PK>,
-    filter: FilterOperation? = null,
     channelName: String? = null
 ): Flow<List<T>> = this
     .from(table)
     .selectAsFlow(
         primaryKey  = primaryKey,
-        filter      = filter,
         channelName = channelName
     )
 

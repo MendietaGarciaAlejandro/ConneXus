@@ -51,7 +51,7 @@ import org.connexuss.project.interfaces.navegacion.DefaultTopBar
 import org.connexuss.project.interfaces.notificaciones.scope
 import org.connexuss.project.misc.Supabase
 import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 
 /**
  * Pantalla para solicitar el restablecimiento de contraseña mediante correo electrónico.

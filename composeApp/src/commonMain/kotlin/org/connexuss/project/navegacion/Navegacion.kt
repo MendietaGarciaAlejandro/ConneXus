@@ -7,28 +7,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import androidx.savedstate.read
 import kotlinx.coroutines.Dispatchers
 import org.connexuss.project.encriptacion.PantallaPruebasEncriptacion
-/*
-import org.connexuss.project.firebase.AppFirebase
-import org.connexuss.project.firebase.FirestoreConversacionesRepositorio
-import org.connexuss.project.firebase.FirestoreConversacionesUsuariosRepositorio
-import org.connexuss.project.firebase.FirestoreHilosRepositorio
-import org.connexuss.project.firebase.FirestoreMensajesRepositorio
-import org.connexuss.project.firebase.FirestorePostsRepositorio
-import org.connexuss.project.firebase.FirestoreTemasRepositorio
-import org.connexuss.project.firebase.FirestoreUsuariosNuestros
-import org.connexuss.project.firebase.FirestoreUsuariosRepositorio
-import org.connexuss.project.firebase.MuestraObjetosPruebasFriebase
-import org.connexuss.project.firebase.PantallaConversacion
-import org.connexuss.project.firebase.PantallaConversacionUsuario
-import org.connexuss.project.firebase.PantallaHilo
-import org.connexuss.project.firebase.PantallaMensaje
-import org.connexuss.project.firebase.PantallaPost
-import org.connexuss.project.firebase.PantallaTema
-import org.connexuss.project.firebase.PantallaUsuario
-import org.connexuss.project.firebase.PantallaUsuarioNuestro
- */
 import org.connexuss.project.interfaces.usuario.MuestraUsuariosGrupo
 import org.connexuss.project.interfaces.tema.PantallaCambiarFuente
 import org.connexuss.project.interfaces.tema.PantallaCambiarTema
@@ -151,13 +132,13 @@ fun Navegacion(
             mostrarPerfil(navController, UsuarioPrincipal)
         }
         composable("mostrarChat/{chatId}") { backStackEntry ->
-            val chatId = backStackEntry.arguments?.getString("chatId")
+            val chatId = backStackEntry.arguments?.read { getStringOrNull("chatId") }
             mostrarChat(navController, chatId)
         }
 
         // Chat grupal
         composable("mostrarChatGrupo/{chatId}") { backStackEntry ->
-            val chatId = backStackEntry.arguments?.getString("chatId")
+            val chatId = backStackEntry.arguments?.read { getStringOrNull("chatId") }
             mostrarChatGrupo(navController, chatId, imagenesPerfil = emptyList())
         }
         composable("idiomas") {
@@ -167,43 +148,11 @@ fun Navegacion(
             PantallaCambiarFuente(navController, settingsState)
         }
         composable("mostrarPerfilUsuario/{userId}") { backStackEntry ->
-            val userId = backStackEntry.arguments?.getString("userId")
+            val userId = backStackEntry.arguments?.read { getStringOrNull("userId") }
             mostrarPerfilUsuario(navController, userId, imagenesPerfilPersona)
         }
-        /*
-        composable("appFirebase") {
-            AppFirebase(navController)
-        }
-        composable("pruebasObjetosFIrebase") {
-            MuestraObjetosPruebasFriebase(navController)
-        }
-        composable("UsuarioPrueba") {
-            PantallaUsuario(repositorioUsuarios, navController)
-        }
-        composable("Usuario") {
-            PantallaUsuarioNuestro(repositorioUsuariosNuestros, navController)
-        }
-        composable("Mensaje") {
-            PantallaMensaje(repositorioMensajes, navController)
-        }
-        composable("Conversacion") {
-            PantallaConversacion(repositorioConversaciones, navController)
-        }
-        composable("ConversacionUsuario") {
-            PantallaConversacionUsuario(repositorioConversacionesUsuarios, navController)
-        }
-        composable("Post") {
-            PantallaPost(repositorioPosts, navController)
-        }
-        composable("Hilo") {
-            PantallaHilo(repositorioHilos, navController)
-        }
-        composable("Tema") {
-            PantallaTema(repositorioTemas, navController)
-        }
-        */
         composable("mostrarParticipantesGrupo/{chatId}") { backStackEntry ->
-            val chatId = backStackEntry.arguments?.getString("chatId")
+            val chatId = backStackEntry.arguments?.read { getStringOrNull("chatId") }
             mostrarParticipantesGrupo(navController, chatId!!)
         }
 
@@ -218,7 +167,7 @@ fun Navegacion(
             "tema/{temaId}",
             arguments = listOf(navArgument("temaId") { type = NavType.StringType })
         ) { backStackEntry ->
-            val temaId = backStackEntry.arguments!!.getString("temaId")!!
+            val temaId = backStackEntry.arguments!!.read { getString("temaId") }
             TemaScreen(
                 navController, temaId,
                 repoForo = repoSupabase,
@@ -230,7 +179,7 @@ fun Navegacion(
             arguments = listOf(navArgument("hiloId") { type = NavType.StringType })
         ) {
             backStackEntry ->
-            val hiloId = backStackEntry.arguments!!.getString("hiloId")!!
+            val hiloId = backStackEntry.arguments!!.read { getString("hiloId") }
             HiloScreen(navController, hiloId, "foroLocal")
         }
         composable("pruebasEncriptacion") {
@@ -271,11 +220,11 @@ fun Navegacion(
         }
 
         composable("mostrarChat/{chatId}") { backStackEntry ->
-            val chatId = backStackEntry.arguments?.getString("chatId")
+            val chatId = backStackEntry.arguments?.read { getStringOrNull("chatId") }
             mostrarChat(navController = navController, chatId = chatId)
         }
         composable("mostrarChatGrupo/{chatId}") { backStackEntry ->
-            val chatId = backStackEntry.arguments?.getString("chatId")
+            val chatId = backStackEntry.arguments?.read { getStringOrNull("chatId") }
             mostrarChatGrupo(navController = navController, chatId = chatId, imagenesPerfil = emptyList()) // puedes rellenar luego si quieres
         }
         composable("pruebasTextosRealtime") {
@@ -295,9 +244,9 @@ fun Navegacion(
                 navArgument("password") { type = NavType.StringType }
             )
         ) { backStackEntry ->
-            val email = backStackEntry.arguments?.getString("email")
-            val nombre = backStackEntry.arguments?.getString("nombre")
-            val password = backStackEntry.arguments?.getString("password")
+            val email = backStackEntry.arguments?.read { getStringOrNull("email") }
+            val nombre = backStackEntry.arguments?.read { getStringOrNull("nombre") }
+            val password = backStackEntry.arguments?.read { getStringOrNull("password") }
             PantallaVerificaCorreo(navController, email, nombre, password)
         }
     }

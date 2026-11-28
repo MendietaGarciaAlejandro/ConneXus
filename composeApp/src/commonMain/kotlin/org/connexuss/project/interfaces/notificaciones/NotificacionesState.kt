@@ -2,23 +2,17 @@ package org.connexuss.project.interfaces.notificaciones
 
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
-import io.github.jan.supabase.annotations.SupabaseExperimental
-import io.github.jan.supabase.postgrest.from
-import io.github.jan.supabase.postgrest.query.filter.FilterOperation
-import io.github.jan.supabase.postgrest.query.filter.FilterOperator
 import io.github.jan.supabase.realtime.PostgresAction
 import io.github.jan.supabase.realtime.RealtimeChannel
 import io.github.jan.supabase.realtime.channel
 import io.github.jan.supabase.realtime.decodeRecord
 import io.github.jan.supabase.realtime.postgresChangeFlow
 import io.github.jan.supabase.realtime.realtime
-import io.github.jan.supabase.realtime.selectAsFlow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
@@ -28,28 +22,7 @@ import org.connexuss.project.comunicacion.Post
 import org.connexuss.project.misc.Supabase
 import org.connexuss.project.misc.UsuarioPrincipal
 
-var currentHiloId = mutableStateOf("")
-var initialCount = mutableStateOf(0)
-var newPostsCount = mutableStateOf(0)
 val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
-val filter: FilterOperation = FilterOperation(
-    column = "idhilo",
-    operator = FilterOperator.EQ,
-    value = currentHiloId.value
-)
-
-@OptIn(SupabaseExperimental::class)
-val flow: Flow<List<Post>> = Supabase.client
-    .from("post")
-    .selectAsFlow(
-        primaryKey = Post::idPost,
-        channelName = "public:post",
-        filter = filter
-    )
-    .onEach { posts ->
-        initialCount.value = posts.size
-        newPostsCount.value = posts.size - initialCount.value
-    }
 
 class HiloState(hiloId: String) {
     // Expuesto a la UI

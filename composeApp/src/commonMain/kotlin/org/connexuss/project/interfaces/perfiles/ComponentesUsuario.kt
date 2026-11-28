@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import org.connexuss.project.interfaces.comun.traducir
 import org.connexuss.project.usuario.Usuario
 import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 
 /**
  * Composable que muestra la tarjeta de un usuario.

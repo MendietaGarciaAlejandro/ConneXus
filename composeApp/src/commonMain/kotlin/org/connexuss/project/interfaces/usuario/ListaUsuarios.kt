@@ -35,7 +35,7 @@ import org.connexuss.project.interfaces.navegacion.DefaultTopBar
 import org.connexuss.project.usuario.AlmacenamientoUsuario
 import org.connexuss.project.usuario.Usuario
 import org.connexuss.project.usuario.UtilidadesUsuario
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 
 // --- Muestra Usuarios ---
 @Composable

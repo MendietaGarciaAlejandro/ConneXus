@@ -128,7 +128,7 @@ import connexus_serverless.composeapp.generated.resources.visibilidadOn
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.user.UserSession
 import kotlinx.coroutines.flow.asFlow
-import kotlinx.datetime.Clock
+import kotlin.time.Clock
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime

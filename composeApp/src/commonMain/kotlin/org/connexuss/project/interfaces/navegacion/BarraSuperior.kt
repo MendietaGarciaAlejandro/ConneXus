@@ -32,7 +32,7 @@ import connexus_serverless.composeapp.generated.resources.usuarios
 import org.connexuss.project.interfaces.comun.traducir
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

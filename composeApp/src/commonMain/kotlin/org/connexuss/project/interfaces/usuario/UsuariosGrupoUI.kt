@@ -23,7 +23,7 @@ import org.connexuss.project.interfaces.comun.LimitaTamanioAncho
 import org.connexuss.project.interfaces.comun.traducir
 import org.connexuss.project.interfaces.navegacion.DefaultTopBar
 import org.connexuss.project.usuario.Usuario
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 
 // Interfaz que muestra los usuarios del grupo, si se hace clic en un usuario, se muestra su perfil
 @Composable

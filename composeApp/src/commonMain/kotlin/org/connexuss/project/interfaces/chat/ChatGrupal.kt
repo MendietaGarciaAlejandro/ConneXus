@@ -111,7 +111,6 @@ fun mostrarChatGrupo(
         .subscribeTableAsFlow<Mensaje, String>(
             table = "mensaje",
             primaryKey = Mensaje::id,
-            filter = null
         )
         .collectAsState(initial = emptyList())
 
